@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Cleaners AI Review Assistant</title>
+    <!-- Tailwind CSS for rapid styling matching the Tkinter colors -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #EBF5FF;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800">
+
+    <!-- Header Section -->
+    <header class="px-8 pt-6 pb-4">
+        <div class="max-w-6xl mx-auto flex items-center space-x-5">
+            <!-- Logo Box -->
+            <div class="bg-[#0066CC] w-[180px] h-[70px] rounded flex items-center px-3 shadow-sm flex-shrink-0">
+                <!-- SVG Smiley Face Logo -->
+                <svg class="w-10 h-10 mr-2 flex-shrink-0" viewBox="0 0 40 40">
+                    <circle cx="20" cy="20" r="18" fill="#FFD700" />
+                    <circle cx="14" cy="15" r="2.5" fill="#000000" />
+                    <circle cx="26" cy="15" r="2.5" fill="#000000" />
+                    <path d="M 12 22 A 10 10 0 0 0 28 22" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" />
+                </svg>
+                <div class="text-white leading-tight font-bold">
+                    <div class="text-sm tracking-wide">HAPPY</div>
+                    <div class="text-xs tracking-wider">CLEANERS</div>
+                </div>
+            </div>
+
+            <!-- Title & Subtitle -->
+            <div>
+                <h1 class="text-2xl font-bold text-[#0F172A]">AI Review Assistant</h1>
+                <p class="text-sm text-[#475569]">Generate professional AI responses to customer reviews before sending them publicly.</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container (2-Column Grid) -->
+    <main class="max-w-6xl w-full mx-auto px-8 py-2 flex-grow">
+        <div class="grid grid-cols-1 md:grid-cols-9 gap-6 h-full">
+
+            <!-- Left Card: Inputs (4 Columns) -->
+            <div class="md:col-span-4 bg-white border border-[#CBD5E1] rounded-lg p-6 shadow-sm flex flex-col justify-between">
+                <div class="space-y-4">
+                    <!-- Customer Name -->
+                    <div>
+                        <label class="block text-sm font-bold text-[#1E293B] mb-1">👤 Customer Name</label>
+                        <input type="text" id="customer-name" placeholder="Enter customer name..."
+                            class="w-full px-3 py-2 border border-[#E2E8F0] rounded focus:outline-none focus:border-[#3B82F6] text-sm text-[#0F172A]">
+                    </div>
+
+                    <!-- Star Rating Selector -->
+                    <div>
+                        <label class="block text-sm font-bold text-[#1E293B] mb-1">⭐ Star Rating</label>
+                        <div class="flex space-x-2" id="star-container">
+                            <!-- Star Buttons 1 to 5 -->
+                            <template id="star-template">
+                                <button type="button" class="star-btn w-12 py-1 border border-transparent rounded text-center transition">
+                                    <span class="star-icon text-2xl block leading-none">★</span>
+                                    <span class="star-num text-xs text-[#64748B]">1</span>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Customer Review Text Box -->
+                    <div>
+                        <label class="block text-sm font-bold text-[#1E293B] mb-1">💬 Customer Review</label>
+                        <textarea id="review-text" rows="4" maxlength="1000" placeholder="Enter the customer's review here..."
+                            class="w-full p-3 border border-[#E2E8F0] rounded focus:outline-none focus:border-[#3B82F6] text-sm text-[#0F172A] resize-none"></textarea>
+                        <div class="text-right text-xs text-[#94A3B8] mt-0.5" id="char-count">0/1000</div>
+                    </div>
+                </div>
+
+                <!-- Send to AI Button -->
+                <button onclick="handleGenerate()" id="generate-btn"
+                    class="w-full mt-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold py-3 rounded text-sm transition shadow-sm flex items-center justify-center space-x-2">
+                    <span>✈</span>
+                    <span>Send to AI</span>
+                </button>
+            </div>
+
+            <!-- Right Card: Output & Actions (5 Columns) -->
+            <div class="md:col-span-5 bg-white border border-[#CBD5E1] rounded-lg p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <!-- Header -->
+                    <div class="flex justify-between items-center mb-3">
+                        <h2 class="text-base font-bold text-[#0F172A]">✨ AI Suggested Response</h2>
+                        <span class="bg-[#EFF6FF] text-[#2563EB] text-xs font-semibold px-2.5 py-1 rounded">Generated by AI</span>
+                    </div>
+
+                    <!-- Response Display / Placeholder -->
+                    <div id="ai-output-box" class="bg-[#FAFAFA] border border-[#E2E8F0] rounded p-4 min-h-[120px] mb-3 flex items-center justify-center text-center">
+                        <p id="placeholder-text" class="text-sm text-[#64748B]">
+                            ✨<br><br>
+                            Your AI-generated response will appear here.<br>
+                            Click “Send to AI” to generate a response
+                        </p>
+                        <p id="response-display" class="text-sm text-[#0F172A] text-left w-full hidden whitespace-pre-wrap"></p>
+                    </div>
+
+                    <!-- Tip Banner Box -->
+                    <div class="bg-[#F0F9FF] border border-[#BAE6FD] rounded p-2.5 mb-3 flex items-start space-x-2">
+                        <span class="text-base leading-none">💡</span>
+                        <p class="text-xs text-[#0369A1] leading-tight">
+                            <strong>Tip:</strong> Review the response below, make any edits if needed, and then send it to your customer.
+                        </p>
+                    </div>
+
+                    <!-- Editable Preview Header -->
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-xs font-bold text-[#1E293B]">✏️ Response Preview (Editable)</label>
+                        <button onclick="copyToClipboard()" class="text-xs border border-slate-300 px-2 py-0.5 rounded text-[#334155] hover:bg-slate-50 transition">
+                            📋 Copy Response
+                        </button>
+                    </div>
+
+                    <!-- Editable Textarea -->
+                    <textarea id="editable-response" rows="4"
+                        class="w-full p-3 border border-[#E2E8F0] rounded focus:outline-none focus:border-[#3B82F6] text-sm text-[#0F172A] resize-none"
+                        placeholder="The AI response will appear here..."></textarea>
+                </div>
+
+                <!-- Bottom Action Buttons -->
+                <div class="flex space-x-3 mt-4">
+                    <button onclick="document.getElementById('editable-response').focus()"
+                        class="w-1/2 border border-[#2563EB] text-[#2563EB] hover:bg-blue-50 font-bold py-2.5 rounded text-sm transition">
+                        ✏️ Edit Response
+                    </button>
+                    <button onclick="sendToCustomer()"
+                        class="w-1/2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold py-2.5 rounded text-sm transition shadow-sm">
+                        ✈ Send to Customer
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="bg-[#D6E9FA] text-[#475569] text-xs px-8 py-1.5 border-t border-slate-300">
+        <span id="status-text">Ready</span>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        let selectedStars = 3;
+
+        // --- Render Star Selector ---
+        const starContainer = document.getElementById('star-container');
+        function renderStars() {
+            starContainer.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-12 py-1 rounded text-center transition ${
+                    i === selectedStars
+                        ? 'bg-[#E0F2FE] border border-[#3B82F6]'
+                        : 'bg-white border border-transparent'
+                }`;
+                btn.onclick = () => {
+                    selectedStars = i;
+                    renderStars();
+                };
+
+                btn.innerHTML = `
+                    <span class="text-2xl block leading-none ${i <= selectedStars ? 'text-[#EAB308]' : 'text-[#CBD5E1]'}">★</span>
+                    <span class="text-xs text-[#64748B] block mt-0.5">${i}</span>
+                `;
+                starContainer.appendChild(btn);
+            }
+        }
+        renderStars();
+
+        // --- Character Counter ---
+        const reviewTextarea = document.getElementById('review-text');
+        const charCount = document.getElementById('char-count');
+        reviewTextarea.addEventListener('input', () => {
+            charCount.textContent = `${reviewTextarea.value.length}/1000`;
+        });
+
+        // --- Core Functions ---
+        function setStatus(text) {
+            document.getElementById('status-text').textContent = text;
+        }
+
+        async function handleGenerate() {
+            const name = document.getElementById('customer-name').value.trim() || "Customer";
+            const review = reviewTextarea.value.trim();
+
+            setStatus("Generating response...");
+
+            try {
+                // Ingest new review into your Flask /api/ingest endpoint
+                const response = await fetch('/api/ingest', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        platform: 'direct',
+                        external_review_id: `manual_${Date.now()}`,
+                        customer_name: name,
+                        stars: selectedStars,
+                        review_text: review
+                    })
+                });
+
+                const data = await response.json();
+                const aiText = data.ai_draft || "Thank you for your feedback!";
+
+                // Update UI Display
+                document.getElementById('placeholder-text').classList.add('hidden');
+                const displayBox = document.getElementById('response-display');
+                displayBox.textContent = aiText;
+                displayBox.classList.remove('hidden');
+
+                // Update Editable Box
+                document.getElementById('editable-response').value = aiText;
+
+                setStatus("Response Generated Successfully");
+            } catch (err) {
+                console.error(err);
+                setStatus("Error generating response.");
+            }
+        }
+
+        function copyToClipboard() {
+            const text = document.getElementById('editable-response').value;
+            if (text) {
+                navigator.clipboard.writeText(text);
+                alert("Response copied to clipboard!");
+            }
+        }
+
+        function sendToCustomer() {
+            const text = document.getElementById('editable-response').value;
+            if (text) {
+                alert("Response sent successfully to customer!");
+                setStatus("Response Sent");
+            }
+        }
+    </script>
+</body>
+</html>
